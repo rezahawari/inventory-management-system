@@ -298,6 +298,49 @@ const ItemForm = ({ item, onClose }) => {
           {loading ? 'Menyimpan...' : item ? 'Perbarui' : 'Tambah'}
         </Button>
       </div>
+
+      {/* Camera Modal */}
+      <Dialog open={showCamera} onOpenChange={setShowCamera}>
+        <DialogContent className="max-w-2xl" data-testid="camera-dialog">
+          <DialogHeader>
+            <DialogTitle>Ambil Foto Barang</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="relative bg-black rounded-lg overflow-hidden">
+              <Webcam
+                ref={webcamRef}
+                audio={false}
+                screenshotFormat="image/jpeg"
+                className="w-full"
+                videoConstraints={{
+                  width: 1280,
+                  height: 720,
+                  facingMode: "environment"
+                }}
+              />
+            </div>
+            <div className="flex gap-3">
+              <Button
+                type="button"
+                onClick={() => setShowCamera(false)}
+                variant="outline"
+                className="flex-1"
+              >
+                Batal
+              </Button>
+              <Button
+                type="button"
+                onClick={capturePhoto}
+                className="flex-1 bg-gradient-to-r from-purple-600 to-indigo-600"
+                data-testid="capture-photo-button"
+              >
+                <Camera className="w-4 h-4 mr-2" />
+                Ambil Foto
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </form>
   );
 };
