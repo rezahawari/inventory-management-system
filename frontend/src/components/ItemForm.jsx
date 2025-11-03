@@ -106,6 +106,59 @@ const ItemForm = ({ item, onClose }) => {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" data-testid="item-form">
+      {/* Photo Section */}
+      <div className="space-y-3">
+        <label className="text-sm font-medium">Foto Barang</label>
+        
+        {capturedPhoto ? (
+          <div className="relative">
+            <img 
+              src={capturedPhoto} 
+              alt="Foto Barang" 
+              className="w-full h-48 object-cover rounded-lg border-2 border-gray-200"
+              data-testid="captured-photo"
+            />
+            <button
+              type="button"
+              onClick={removePhoto}
+              className="absolute top-2 right-2 p-2 bg-red-500 text-white rounded-full hover:bg-red-600 shadow-lg"
+              data-testid="remove-photo-button"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-3">
+            <Button
+              type="button"
+              onClick={() => setShowCamera(true)}
+              variant="outline"
+              className="h-24 border-2 border-dashed border-purple-300 hover:border-purple-500 hover:bg-purple-50"
+              data-testid="open-camera-button"
+            >
+              <div className="text-center">
+                <Camera className="w-6 h-6 mx-auto mb-1 text-purple-600" />
+                <span className="text-sm">Ambil Foto</span>
+              </div>
+            </Button>
+            
+            <label className="cursor-pointer">
+              <div className="h-24 border-2 border-dashed border-blue-300 hover:border-blue-500 hover:bg-blue-50 rounded-lg flex flex-col items-center justify-center transition-colors">
+                <Upload className="w-6 h-6 mb-1 text-blue-600" />
+                <span className="text-sm text-blue-600">Upload Foto</span>
+              </div>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleFileUpload}
+                className="hidden"
+                data-testid="upload-photo-input"
+              />
+            </label>
+          </div>
+        )}
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-2">
           <label className="text-sm font-medium">Nama Barang *</label>
