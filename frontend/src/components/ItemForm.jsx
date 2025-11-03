@@ -47,8 +47,38 @@ const ItemForm = ({ item, onClose }) => {
         pemegang_barang: item.pemegang_barang,
         foto_barang: item.foto_barang || ''
       });
+      if (item.foto_barang) {
+        setCapturedPhoto(item.foto_barang);
+      }
     }
   }, [item]);
+
+  const capturePhoto = () => {
+    const imageSrc = webcamRef.current.getScreenshot();
+    setCapturedPhoto(imageSrc);
+    setFormData(prev => ({ ...prev, foto_barang: imageSrc }));
+    setShowCamera(false);
+    toast.success('Foto berhasil diambil!');
+  };
+
+  const handleFileUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64String = reader.result;
+        setCapturedPhoto(base64String);
+        setFormData(prev => ({ ...prev, foto_barang: base64String }));
+        toast.success('Foto berhasil diunggah!');
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const removePhoto = () => {
+    setCapturedPhoto(null);
+    setFormData(prev => ({ ...prev, foto_barang: '' }));
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
