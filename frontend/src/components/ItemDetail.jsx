@@ -14,6 +14,18 @@ const ItemDetail = ({ item }) => {
         <DialogTitle className="text-2xl">Detail Barang</DialogTitle>
       </DialogHeader>
 
+      {/* Photo */}
+      {item.foto_barang && (
+        <div className="rounded-xl overflow-hidden border-2 border-gray-200">
+          <img 
+            src={item.foto_barang} 
+            alt={item.nama_barang}
+            className="w-full h-64 object-cover"
+            data-testid="detail-photo"
+          />
+        </div>
+      )}
+
       {/* QR Code */}
       {item.barcode_image && (
         <div className="flex justify-center p-6 bg-gray-50 rounded-xl">
