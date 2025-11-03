@@ -26,6 +26,9 @@ const ItemForm = ({ item, onClose }) => {
     foto_barang: ''
   });
   const [loading, setLoading] = useState(false);
+  const [showCamera, setShowCamera] = useState(false);
+  const [capturedPhoto, setCapturedPhoto] = useState(null);
+  const webcamRef = useRef(null);
 
   useEffect(() => {
     if (item) {
