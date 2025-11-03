@@ -111,6 +111,18 @@ const Items = () => {
           {filteredItems.map((item, idx) => (
             <Card key={item.id} className="card-hover border-0 shadow-md overflow-hidden" data-testid={`item-card-${idx}`}>
               <div className="h-2 bg-gradient-to-r from-purple-500 to-indigo-500"></div>
+              
+              {/* Photo Preview */}
+              {item.foto_barang && (
+                <div className="relative h-40 bg-gray-100">
+                  <img 
+                    src={item.foto_barang} 
+                    alt={item.nama_barang}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              )}
+              
               <CardContent className="p-5">
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex-1">
