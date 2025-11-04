@@ -122,8 +122,32 @@ const ScanPage = () => {
           <CardContent className="p-6">
             <div id="qr-reader" className="w-full" data-testid="qr-scanner"></div>
             {scanning && (
+              <div className="mt-4 space-y-3">
+                <p className="text-sm text-gray-600 text-center">Posisikan QR code di dalam area scan</p>
+                <div className="flex justify-center">
+                  <Button
+                    onClick={handleRestartScanner}
+                    variant="outline"
+                    size="sm"
+                    className="border-purple-200 text-purple-600 hover:bg-purple-50"
+                    data-testid="restart-scanner-button"
+                  >
+                    <RotateCcw className="w-4 h-4 mr-2" />
+                    Restart Scanner
+                  </Button>
+                </div>
+              </div>
+            )}
+            {!scanning && (
               <div className="mt-4 text-center">
-                <p className="text-sm text-gray-600">Posisikan QR code di dalam area scan</p>
+                <Button
+                  onClick={initScanner}
+                  className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700"
+                  data-testid="start-scanner-button"
+                >
+                  <Camera className="w-4 h-4 mr-2" />
+                  Mulai Scan
+                </Button>
               </div>
             )}
           </CardContent>
