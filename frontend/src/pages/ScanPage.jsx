@@ -1,70 +1,102 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Html5QrcodeScanner } from 'html5-qrcode';
 import axios from 'axios';
 import { API } from '../App';
 import Layout from '../components/Layout';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Dialog, DialogContent } from '../components/ui/dialog';
+import { Button } from '../components/ui/button';
 import ItemDetail from '../components/ItemDetail';
 import { toast } from 'sonner';
-import { QrCode, Camera } from 'lucide-react';
+import { QrCode, Camera, RotateCcw } from 'lucide-react';
 
 const ScanPage = () => {
   const [scanning, setScanning] = useState(false);
   const [scannedItem, setScannedItem] = useState(null);
   const [showDetail, setShowDetail] = useState(false);
+  const scannerRef = useRef(null);
+  const isCleaningUp = useRef(false);
 
   useEffect(() => {
-    let scanner = null;
-
-    const initScanner = () => {
-      scanner = new Html5QrcodeScanner(
-        'qr-reader',
-        { 
-          fps: 10,
-          qrbox: { width: 250, height: 250 },
-          aspectRatio: 1.0
-        },
-        false
-      );
-
-      scanner.render(onScanSuccess, onScanError);
-      setScanning(true);
-    };
-
-    const onScanSuccess = async (decodedText) => {
-      try {
-        const response = await axios.get(`${API}/items/scan/${decodedText}`);
-        setScannedItem(response.data);
-        setShowDetail(true);
-        toast.success('QR Code berhasil dipindai!');
-        
-        if (scanner) {
-          scanner.clear();
-          setScanning(false);
-        }
-      } catch (error) {
-        toast.error('Barang tidak ditemukan');
-      }
-    };
-
-    const onScanError = (error) => {
-      // Ignore scanning errors (they happen frequently)
-    };
-
     initScanner();
 
     return () => {
-      if (scanner) {
-        scanner.clear().catch(err => console.error('Error clearing scanner:', err));
-      }
+      cleanupScanner();
     };
   }, []);
 
+  const cleanupScanner = async () => {
+    if (isCleaningUp.current || !scannerRef.current) return;
+    
+    isCleaningUp.current = true;
+    
+    try {
+      await scannerRef.current.clear();
+      scannerRef.current = null;
+    } catch (err) {
+      console.error('Error clearing scanner:', err);
+    } finally {
+      isCleaningUp.current = false;
+    }
+  };
+
+  const initScanner = () => {
+    if (scannerRef.current) return;
+
+    const scanner = new Html5QrcodeScanner(
+      'qr-reader',
+      { 
+        fps: 10,
+        qrbox: { width: 250, height: 250 },
+        aspectRatio: 1.0,
+        rememberLastUsedCamera: true
+      },
+      false
+    );
+
+    scanner.render(onScanSuccess, onScanError);
+    scannerRef.current = scanner;
+    setScanning(true);
+  };
+
+  const onScanSuccess = async (decodedText) => {
+    try {
+      // Stop scanner before making API call
+      if (scannerRef.current && scanning) {
+        await cleanupScanner();
+        setScanning(false);
+      }
+
+      const response = await axios.get(`${API}/items/scan/${decodedText}`);
+      setScannedItem(response.data);
+      setShowDetail(true);
+      toast.success('QR Code berhasil dipindai!');
+    } catch (error) {
+      toast.error('Barang tidak ditemukan');
+      // Restart scanner after failed scan
+      setTimeout(() => {
+        if (!scannerRef.current) {
+          initScanner();
+        }
+      }, 1000);
+    }
+  };
+
+  const onScanError = (error) => {
+    // Ignore scanning errors (they happen frequently)
+  };
+
   const handleDialogClose = () => {
     setShowDetail(false);
-    // Restart scanner
-    window.location.reload();
+    setScannedItem(null);
+  };
+
+  const handleRestartScanner = () => {
+    cleanupScanner().then(() => {
+      setTimeout(() => {
+        initScanner();
+      }, 500);
+    });
   };
 
   return (
