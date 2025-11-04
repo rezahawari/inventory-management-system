@@ -1,4 +1,5 @@
 import { DialogHeader, DialogTitle } from './ui/dialog';
+import { ScrollArea } from './ui/scroll-area';
 
 const ItemDetail = ({ item }) => {
   if (!item) return null;
@@ -9,29 +10,36 @@ const ItemDetail = ({ item }) => {
   };
 
   return (
-    <div className="space-y-6" data-testid="item-detail">
-      <DialogHeader>
-        <DialogTitle className="text-2xl">Detail Barang</DialogTitle>
+    <div data-testid="item-detail">
+      <DialogHeader className="pb-4">
+        <DialogTitle className="text-xl md:text-2xl">Detail Barang</DialogTitle>
       </DialogHeader>
 
-      {/* Photo */}
-      {item.foto_barang && (
-        <div className="rounded-xl overflow-hidden border-2 border-gray-200">
-          <img 
-            src={item.foto_barang} 
-            alt={item.nama_barang}
-            className="w-full h-64 object-cover"
-            data-testid="detail-photo"
-          />
-        </div>
-      )}
+      <ScrollArea className="max-h-[calc(90vh-120px)] pr-4">
+        <div className="space-y-4">
+          {/* Photo */}
+          {item.foto_barang && (
+            <div className="rounded-lg overflow-hidden border border-gray-200">
+              <img 
+                src={item.foto_barang} 
+                alt={item.nama_barang}
+                className="w-full h-48 md:h-64 object-cover"
+                data-testid="detail-photo"
+              />
+            </div>
+          )}
 
-      {/* QR Code */}
-      {item.barcode_image && (
-        <div className="flex justify-center p-6 bg-gray-50 rounded-xl">
-          <img src={item.barcode_image} alt="QR Code" className="w-48 h-48" data-testid="qr-code-image" />
-        </div>
-      )}
+          {/* QR Code */}
+          {item.barcode_image && (
+            <div className="flex justify-center p-4 md:p-6 bg-gray-50 rounded-lg">
+              <img 
+                src={item.barcode_image} 
+                alt="QR Code" 
+                className="w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48" 
+                data-testid="qr-code-image" 
+              />
+            </div>
+          )}
 
       {/* Details */}
       <div className="space-y-4">
